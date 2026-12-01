@@ -6,7 +6,7 @@
 
 ## 🛠️ 系統架構與技術棧
 
-- **後端主框架 (Web Backend): [Laravel 13](https://laravel.com/) (PHP 8.2+)
+- **後端主框架 (Web Backend)**: [Laravel 13](https://laravel.com/) (PHP 8.2+)
 - **前端呈現 (Frontend)**: [Vue 3](https://vuejs.org/) + [Inertia.js](https://inertiajs.com/) + [Tailwind CSS v4](https://tailwindcss.com/)
 - **前端建置工具 (Build Tool)**: [Vite](https://vitejs.dev/)
 - **分析與 OCR 服務 (Python Service)**: 
