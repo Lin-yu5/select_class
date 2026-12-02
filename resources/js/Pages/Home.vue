@@ -12,7 +12,7 @@ const searchStudentId = ref('');
 
 const openSearchModal = () => {
   isMenuOpen.value = false; // 貼心設計：先把下拉選單收起來
-  searchStudentId.value = 's12490016'; // 預設帶入的學號
+  searchStudentId.value = '';
   isSearchModalOpen.value = true;  // 打開彈出視窗
 };
 

@@ -6,13 +6,13 @@
 
 ## 🛠️ 系統架構與技術棧
 
-- **後端主框架 (Web Backend)**: [Laravel 11](https://laravel.com/) (PHP 8.2+)
+- **後端主框架 (Web Backend)**: [Laravel 13](https://laravel.com/) (PHP 8.2+)
 - **前端呈現 (Frontend)**: [Vue 3](https://vuejs.org/) + [Inertia.js](https://inertiajs.com/) + [Tailwind CSS v4](https://tailwindcss.com/)
 - **前端建置工具 (Build Tool)**: [Vite](https://vitejs.dev/)
 - **分析與 OCR 服務 (Python Service)**: 
   - [FastAPI](https://fastapi.tiangolo.com/) + [Uvicorn](https://www.uvicorn.org/) (Port: 8000)
   - [PyMuPDF](https://pymupdf.readthedocs.io/) & [RapidOCR](https://github.com/RapidAI/RapidOCR) (PDF 文字解析與光學文字辨識)
-  - [NumPy](https://numpy.org/) & [Pandas](https://pandas.pydata.org/) (強弱項職能矩陣計算)
+  - [NumPy](https://numpy.org/) (強弱項職能矩陣計算)
 - **資料庫 (Database)**: MySQL 8.0+ (以後會陸續更新)
 
 ---
@@ -29,8 +29,7 @@
 ├── python_api/           # Python 推薦演算法與 PDF 解析微服務
 │   ├── main.py           # FastAPI 入口程式
 │   ├── pdftotxt.py       # PDF 辨識與 OCR 模組
-│   ├── strong.py         # 強關係職能推薦演算法
-│   ├── weak.py           # 弱關係職能推薦演算法
+│   ├── recommend.py      # 強弱關係職能推薦演算法
 │   └── requirements.txt  # Python 依賴清單
 ├── resources/            # 前端頁面資源
 │   ├── css/              # 全域樣式與 Tailwind 設定
@@ -49,7 +48,7 @@
 
 在開始安裝前，請確認你的電腦已安裝以下環境：
 
-1. **PHP**: >= 8.2 (需啟用 `pdo_mysql`, `mbstring`, `openssl`, `curl` 等擴充套件)
+1. **PHP**: >= 8.3 (需啟用 `pdo_mysql`, `mbstring`, `openssl`, `curl` 等擴充套件)
 2. **Composer**: >= 2.0 (PHP 套件管理工具)
 3. **Node.js**: >= 18.0 & **npm**
 4. **Python**: >= 3.10 (建議 3.11 ~ 3.14) & **pip**
@@ -61,8 +60,8 @@
 
 ### 1. 複製專案 (Clone Repository)
 ```bash
-git clone https://github.com/你的帳號/你的專案名稱.git
-cd 你的專案名稱
+git clone https://github.com/Lin-yu5/select_class.git
+cd select_class
 ```
 
 ### 2. 安裝 PHP 與 Node.js 套件
@@ -152,4 +151,4 @@ php artisan key:generate
 
 ## 🔒 隱私與安全性提醒
 - 敏感資訊（如 `.env` 中的 `APP_KEY`、資料庫密碼）不會且不應提交至版本控制庫中。
-- Python 推薦腳本 (`strong.py` / `weak.py`) 預設支援讀取 `DB_HOST`、`DB_USERNAME`、`DB_PASSWORD`、`DB_DATABASE` 等環境變數。
+- Python 推薦腳本 (`recommend.py`) 預設支援讀取 `DB_HOST`、`DB_USERNAME`、`DB_PASSWORD`、`DB_DATABASE` 等環境變數。

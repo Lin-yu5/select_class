@@ -29,9 +29,10 @@ class CpasResultController extends Controller
         // 🏃 接力棒 1：Laravel 呼叫 FastAPI 解析 PDF
         // ==========================================
         try {
+            $fastApiUrl = rtrim(config('services.fastapi.url', 'http://127.0.0.1:8000'), '/');
             $pdfResponse = Http::timeout(180)->attach(
                 'pdf_file', file_get_contents($file->getRealPath()), $file->getClientOriginalName()
-            )->post('http://127.0.0.1:8000/api/upload_pdf');
+            )->post($fastApiUrl . '/api/upload_pdf');
 
         } catch (\Illuminate\Http\Client\ConnectionException $e) {
             // ✅ 只有真正連不上時才顯示「伺服器未開啟」
@@ -94,17 +95,17 @@ class CpasResultController extends Controller
     public function processManual(Request $request)
     {
         $request->validate([
-            'scores'     => 'required|array|size:12',
-            'scores.*'   => 'required|integer|min:1|max:10',
-            'student_id' => 'required|string',
-            'student_name'       => 'nullable|string',
-            'student_department' => 'nullable|string'
+            'scores'             => 'required|array|size:12',
+            'scores.*'           => 'required|integer|min:1|max:10',
+            'student_id'         => 'required|string|max:9',
+            'student_name'       => 'nullable|string|max:45',
+            'student_department' => 'nullable|string|max:45',
         ]);
 
         $raw       = $request->input('scores');
-        $studentId = $request->input('student_id');
-        $stuName   = $request->input('student_name', '未填寫姓名');     
-        $stuDept   = $request->input('student_department', '未填寫系所');
+        $studentId = trim($request->input('student_id'));
+        $stuName   = $request->input('student_name') ?: '未填寫姓名';
+        $stuDept   = $request->input('student_department') ?: '未填寫系所';
 
         $studentExists = DB::table('students')->where('stu_id', $studentId)->exists();
         
@@ -163,54 +164,17 @@ class CpasResultController extends Controller
         ]);
 
     // ==========================================
-    // 🌟 1. 強關係課程推薦 (執行 strong.py)
+    // 🌟 1 & 2. 執行強/弱關係課程推薦 (recommend.py)
     // ==========================================
-        $strongPath = base_path('python_api/strong.py');
-        
-        // ⚠️ 關鍵修正：將 $windowsEnv 作為第三個參數傳入 Process
-        $processStrong = new Process(
-            array_merge(['python', $strongPath], array_map('strval', $scores)),
-            null, // 工作目錄 (預設)
-            $windowsEnv // 👈 強制灌入完整的環境變數！
-        );
-        $processStrong->setTimeout(60)->run(); 
+        $strongResult = $this->runRecommendation('strong', $scores, $windowsEnv);
+        $weakResult   = $this->runRecommendation('weak', $scores, $windowsEnv);
 
-        if (!$processStrong->isSuccessful()) {
-            dd("🕵️‍♂️ strong.py 內部報錯當機：", $processStrong->getErrorOutput());
-        }
-        $strongOutput = json_decode(trim($processStrong->getOutput()), true);
-        if (!$strongOutput || !isset($strongOutput['success']) || !$strongOutput['success']) {
-            return back()->withErrors(['msg' => $strongOutput['error'] ?? '強關係腳本發生未知錯誤']);
-        }
-        $strongCourses = $strongOutput['data'] ?? [];
+        $strongCourses = $strongResult['courses'];
+        $weakCourses   = $weakResult['courses'];
 
-    // ==========================================
-    // 🌟 2. 弱關係課程推薦 (執行 weak.py)
-    // ==========================================
-        $weakPath = base_path('python_api/weak.py');
-        
-        // ⚠️ 關鍵修正：弱關係也必須傳入 $windowsEnv
-        $processWeak = new Process(
-            array_merge(['python', $weakPath], array_map('strval', $scores)),
-            null,
-            $windowsEnv // 👈 一樣強制灌入
-        );
-        $processWeak->setTimeout(60)->run(); 
-
-        if (!$processWeak->isSuccessful()) {
-            dd("🕵️‍♂️ weak.py 執行失敗！錯誤訊息：", $processWeak->getErrorOutput());
-        }
-
-        $weakCourses = [];
-        if ($processWeak->isSuccessful()) {
-            $weakOutput = json_decode(trim($processWeak->getOutput()), true);
-            if ($weakOutput && isset($weakOutput['success']) && $weakOutput['success']) {
-                $weakCourses = $weakOutput['data'] ?? [];
-            } else {
-                Log::info('弱關係推薦提示：' . ($weakOutput['error'] ?? '無'));
-            }
-        } else {
-            Log::warning('弱關係推薦執行失敗：' . $processWeak->getErrorOutput());
+        if (empty($strongCourses) && empty($weakCourses)) {
+            $errMsg = $strongResult['error'] ?? $weakResult['error'] ?? '推薦系統執行失敗，請稍後再試';
+            return back()->withErrors(['msg' => $errMsg]);
         }
 
     // ==========================================
@@ -238,7 +202,6 @@ class CpasResultController extends Controller
                 // 如果這門課已經在強關係出現過，就把它改為 'both' (兩者皆有)
                 $index = $seenClassIds[$cid];
                 $allRecommendations[$index]['relation_type'] = 'both';
-                $strongScore = $allRecommendations[$index]['match_score'];
             } else {
                 // 如果是新課程，就貼上「弱關係」標籤並加入陣列
                 $course['powers'] = $powerMap[$cid] ?? [];
@@ -273,15 +236,29 @@ class CpasResultController extends Controller
         ]);
     }
 
-    // 保留：單獨查看某學生結果的頁面
-    public function show($student_id)
+    private function runRecommendation(string $mode, array $scores, array $env): array
     {
-        $clean_id = trim($student_id);
-        $data = DB::table('cpas_core6')
-            ->where('student_id', $clean_id)
-            ->first();
+        $scriptPath = base_path('python_api/recommend.py');
+        $process = new Process(
+            array_merge(['python', $scriptPath, $mode], array_map('strval', $scores)),
+            null,
+            $env
+        );
+        $process->setTimeout(60)->run();
 
-        return view('cpas.result', ['scores' => $data]);
+        if (!$process->isSuccessful()) {
+            Log::error("recommend.py ({$mode}) 執行失敗：" . $process->getErrorOutput());
+            return ['courses' => [], 'error' => '推薦腳本執行失敗，請查看系統日誌'];
+        }
+
+        $output = json_decode(trim($process->getOutput()), true);
+        if (!$output || !($output['success'] ?? false)) {
+            $msg = $output['error'] ?? "{$mode} 推薦腳本發生未知錯誤";
+            Log::info("recommend.py ({$mode}) 提示：{$msg}");
+            return ['courses' => [], 'error' => $msg];
+        }
+
+        return ['courses' => $output['data'] ?? [], 'error' => null];
     }
 
     // ==========================================
@@ -344,7 +321,7 @@ class CpasResultController extends Controller
                 $classId = (int) ($course->class_id ?? $course->id ?? 0);
 
                 return [
-                    'class_id'            => $classId ?: rand(1000, 9999),
+                    'class_id'            => $classId,
                     'class_name_chinese'  => $course->class_name_chinese ?? $course->class_name ?? '未知課程',
                     'class_name_english'  => $course->class_name_english ?? '',
                     'teacher_name'        => $course->teacher_name ?? $course->teacher ?? '',

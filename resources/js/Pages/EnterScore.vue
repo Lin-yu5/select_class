@@ -175,7 +175,7 @@ const props = defineProps<{
 
 const openSearchModal = () => {
   isMenuOpen.value = false; 
-  searchStudentId.value = 's12490016'; 
+  searchStudentId.value = ''; 
   isSearchModalOpen.value = true;  
 };
 

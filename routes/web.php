@@ -5,18 +5,22 @@ use Inertia\Inertia;
 use App\Http\Controllers\CpasResultController;
 
 // 1. 進入首頁（打開 resources/js/Pages/Home.vue）
+Route::get('/', function () {
+    return Inertia::render('Home');
+})->name('home');
+
 Route::get('/index', function () {
     return Inertia::render('Home');
 });
 
 // 2. 進入手動輸入分數頁面（打開 resources/js/Pages/EnterScore.vue）
 Route::get('/cpas/enter', function () {
-    return Inertia::render('EnterScore'); // 建議檔名用英文，避開中文
+    return Inertia::render('EnterScore');
 })->name('cpas.enter');
 
 Route::get('/cpas/result', function () {
     return Inertia::render('Result');
-})->name('cpas.result');
+})->name('cpas.result.preview');
 
 Route::get('/cpas/courses', [CpasResultController::class, 'allCourses'])->name('courses.all');
 
