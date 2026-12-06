@@ -69,7 +69,7 @@
 │   ├── js/
 │   │   ├── Pages/        # Vue 頁面組件 (Home, EnterScore, Result, AllCourses)
 │   │   └── app.js        # Inertia 前端進入點
-│   └── views/ blade      # Blade 模板視圖
+│   └── views/            # Blade 模板視圖
 ├── routes/               # 路由定義 (web.php, console.php)
 ├── star_dev.bat          # Windows 一鍵啟動所有開發環境批次檔
 └── .env.example          # 環境變數範本檔
