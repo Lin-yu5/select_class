@@ -19,15 +19,12 @@
 > *(截圖拖曳至此處即可自動上傳)*
 
 ### 1. 系統首頁（支援 CPAS PDF 自動上傳解析 / 手動輸入）
-<!-- 把首頁截圖拖到這行下面 -->
 <img width="1917" height="1028" alt="螢幕擷取畫面 2026-12-06 171727" src="https://github.com/user-attachments/assets/57844df0-347d-493e-b1a6-a51c9110adcf" />
 
 ### 2. 推薦結果與六大核心職能分析（支援強弱項 / 領域篩選與 PDF 匯出）
-<!-- 把結果分析頁截圖拖到這行下面 -->
 <img width="1917" height="1031" alt="螢幕擷取畫面 2026-12-06 171944" src="https://github.com/user-attachments/assets/cf6461f2-aa10-4bde-bce1-6d44ac2b0082" />
 
 ### 3. 所有課程總覽與多維度職能篩選
-<!-- 把所有課程頁面截圖拖到這行下面 -->
 <img width="1917" height="1032" alt="螢幕擷取畫面 2026-12-06 172022" src="https://github.com/user-attachments/assets/6cd7a542-35bb-4f8c-a8c6-bd54dabb3aea" />
 
 ---
