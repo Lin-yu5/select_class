@@ -187,4 +187,4 @@ php artisan key:generate
 
 ## 🔒 隱私與安全性提醒
 - 敏感資訊（如 `.env` 中的 `APP_KEY`、資料庫密碼）不會且不應提交至版本控制庫中。
-- Python 推薦腳本 (`recommend.py`) 預設支援讀取 `DB_HOST`、`DB_USERNAME`、`DB_PASSWORD`、`DB_DATABASE` 等環境變數。<img width="1917" height="1028" alt="螢幕擷取畫面 2026-12-06 171727" src="https://github.com/user-attachments/assets/77e41f27-f352-4cd2-a45f-6c2e9b1af668" />
+- Python 推薦腳本 (`recommend.py`) 預設支援讀取 `DB_HOST`、`DB_USERNAME`、`DB_PASSWORD`、`DB_DATABASE` 等環境變數。<img width="1917" height="1028" alt="螢幕擷取畫面 
