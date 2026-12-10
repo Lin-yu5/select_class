@@ -1,4 +1,4 @@
-# 東海大學通識課程智慧推薦系統 (CPAS Course Recommendation System)
+# 東海大學通識課程推薦系統 (CPAS Course Recommendation System)
 
 本專案是一套結合 **CPAS 職業適性測驗** 與 **東海大學課程就業力指標** 的智慧選課平台。系統支援上傳 CPAS 評測報告 PDF 自動辨識（OCR / 正則定位）、手動輸入 12 項職業特質分數，並透過核心能力量化模型為學生推薦最契合的通識課程與職能成長路徑。
 
